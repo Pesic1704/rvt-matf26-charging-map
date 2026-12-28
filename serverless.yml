@@ -53,6 +53,13 @@ functions:
     events:
       - schedule: rate(5 minutes)
 
+  getChargers:
+    handler: functions/get_chargers.handler
+    events:
+      - httpApi:
+          path: /chargers
+          method: get
+
 resources:
   Resources:
     ChargersTable:
