@@ -13,9 +13,12 @@ provider:
   environment:
      TABLE_NAME: chargers-${sls:stage}
 
-  # TODO: CORS, so the page in the S3 bucket may read the API's answers (see lesson 07):
-  #   httpApi:
-  #     cors: ...
+  httpApi:
+    cors:
+      allowedOrigins:
+        - "*"
+      allowedMethods:
+        - GET
 
   iam:
     role:

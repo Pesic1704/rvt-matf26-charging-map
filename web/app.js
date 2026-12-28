@@ -11,19 +11,38 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(map);
 const markers = L.layerGroup().addTo(map);
 
-// TODO: the popup for one charger: naziv, adresa, grad i poštanski broj, broj priključaka, verifikovan, ID.
-//       Write "N/A" when a value is missing. Use textContent, not innerHTML: the text comes from OCM.
-// const popupFor = (charger) => { ... };
-
-// TODO: one marker per charger, L.marker([latitude, longitude]).bindPopup(...).addTo(markers),
-//       zoom the map to them (map.fitBounds) and write "Prikazano N punjača" into status.
-// const showChargers = (data) => { ... };
-
-const loadChargers = async (town) => {
-  // TODO: GET `${API_URL}/chargers?town=...` with fetch, then showChargers(...) with the answer
-  status.textContent = `TODO: pretraga za "${town}" još nije napravljena`;
+const popupFor = (c) => {
+  const box = document.createElement("div");
+  const verified = c.isRecentlyVerified == null ? null : c.isRecentlyVerified ? "da" : "ne";
+  const rows = [
+    ["Naziv", c.title], ["Adresa", c.addressLine1], ["Grad", c.townRaw || c.town],
+    ["Poštanski broj", c.postcode], ["Broj priključaka", c.numberOfPoints],
+    ["Verifikovan", verified], ["ID", c.chargerId],
+  ];
+  for (const [label, value] of rows) {
+    const line = document.createElement("div");
+    line.textContent = `${label}: ${value ?? "N/A"}`;
+    box.append(line);
+  }
+  return box;
 };
 
+const showChargers = (data) => {
+  markers.clearLayers();
+  for (const c of data.chargers) {
+    L.marker([c.latitude, c.longitude]).bindPopup(popupFor(c)).addTo(markers);
+  }
+  if (data.count > 0) {
+    map.fitBounds(data.chargers.map((c) => [c.latitude, c.longitude]), { maxZoom: 14 });
+  }
+  status.textContent = `Prikazano ${data.count} punjača`;
+};
+
+const loadChargers = async (town) => {
+  const response = await fetch(`${API_URL}/chargers?town=${encodeURIComponent(town)}`);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  showChargers(await response.json());
+};
 document.querySelector("#search").addEventListener("submit", (event) => {
   event.preventDefault();
   loadChargers(document.querySelector("#town").value).catch((error) => {
