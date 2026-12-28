@@ -16,7 +16,7 @@ provider:
   httpApi:
     cors:
       allowedOrigins:
-        - "*"
+        - http://ev-chargers-web-local.s3.localhost:4566
       allowedMethods:
         - GET
 
@@ -85,3 +85,25 @@ resources:
                 KeyType: HASH
             Projection:
               ProjectionType: ALL
+
+    WebBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ev-chargers-web-${sls:stage}
+        WebsiteConfiguration:
+          IndexDocument: index.html
+        PublicAccessBlockConfiguration:
+          BlockPublicPolicy: false
+          RestrictPublicBuckets: false
+
+    WebBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+        Bucket: !Ref WebBucket
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal: "*"
+              Action: s3:GetObject
+              Resource: !Join ["", [!GetAtt WebBucket.Arn, "/*"]]
