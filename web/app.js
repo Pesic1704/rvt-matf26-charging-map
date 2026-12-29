@@ -27,10 +27,25 @@ const popupFor = (c) => {
   return box;
 };
 
+const colorFor = (c) =>
+  c.isRecentlyVerified == null ? "gray" : c.isRecentlyVerified ? "green" : "orange";
+
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => {
+  const box = L.DomUtil.create("div");
+  box.style.cssText = "background:white;color:black;padding:8px;border-radius:4px";
+  box.innerHTML = [["green", "Verifikovan"], ["orange", "Nije verifikovan"], ["gray", "Nepoznato"]]
+    .map(([color, text]) => `<div><span style="color:${color}">●</span> ${text}</div>`)
+    .join("");
+  return box;
+};
+legend.addTo(map);
+
 const showChargers = (data) => {
   markers.clearLayers();
   for (const c of data.chargers) {
-    L.marker([c.latitude, c.longitude]).bindPopup(popupFor(c)).addTo(markers);
+      L.circleMarker([c.latitude, c.longitude], { radius: 8, color: colorFor(c), fillOpacity: 0.8 })
+      .bindPopup(popupFor(c)).addTo(markers);
   }
   if (data.count > 0) {
     map.fitBounds(data.chargers.map((c) => [c.latitude, c.longitude]), { maxZoom: 14 });
