@@ -53,3 +53,7 @@ document.querySelector("#search").addEventListener("submit", (event) => {
 if (!API_URL) {
   status.textContent = "Dodaj ?api=<URL iz npm run url> na kraj adrese stranice.";
 }
+
+document.querySelector("#all").addEventListener("click", () => {
+  loadChargers("").catch((e) => (status.textContent = `Greška: ${e.message}`));
+});

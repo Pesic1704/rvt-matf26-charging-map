@@ -5,15 +5,23 @@ from functions.responses import json_response
 from functions.towns import normalize_town
 
 
+def scan_all():
+    response = table.scan()
+    items = response["Items"]
+    while "LastEvaluatedKey" in response:
+        response = table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
+        items += response["Items"]
+    return items
+
+
 def handler(event, context):
     params = event.get("queryStringParameters") or {}
     town = normalize_town(params.get("town"))
-    if not town:
-        return json_response(400, {"error": "Missing town parameter"})
-
-    response = table.query(
-        IndexName="TownIndex",
-        KeyConditionExpression=Key("town").eq(town),
-    )
-    chargers = response["Items"]
+    if town:
+        chargers = table.query(
+            IndexName="TownIndex",
+            KeyConditionExpression=Key("town").eq(town),
+        )["Items"]
+    else:
+        chargers = scan_all()
     return json_response(200, {"count": len(chargers), "chargers": chargers})
